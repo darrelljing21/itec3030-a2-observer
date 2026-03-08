@@ -15,12 +15,12 @@ import ca.yorku.cmg.lob.security.Security;
 import ca.yorku.cmg.lob.security.SecurityList;
 import ca.yorku.cmg.lob.stockexchange.events.NewsBoard;
 import ca.yorku.cmg.lob.stockexchange.tradingagent.TradingAgent;
-import ca.yorku.cmg.lob.stockexchange.tradingagent.TradingAgentAggressive;
-import ca.yorku.cmg.lob.stockexchange.tradingagent.TradingAgentConservative;
 import ca.yorku.cmg.lob.trader.Trader;
 import ca.yorku.cmg.lob.trader.TraderInstitutional;
 import ca.yorku.cmg.lob.trader.TraderRetail;
 import ca.yorku.cmg.lob.tradestandards.IOrder;
+import ca.yorku.cmg.lob.stockexchange.tradingagent.AbstractTradingAgentFactory;
+import ca.yorku.cmg.lob.stockexchange.tradingagent.TradingAgentFactory;
 
 /**
  * Represents a stock exchange that manages securities, accounts, orders, and trades.
@@ -156,6 +156,8 @@ public class StockExchange {
 	     * @param path the path to the accounts list file
 	     */
 		public void readAccountsListFromFile(String path) {
+			AbstractTradingAgentFactory factory = new TradingAgentFactory();
+
 		    try (BufferedReader br = new BufferedReader(new FileReader(path))) {
 	            String line;
 	            boolean isFirstLine = true; // Skip header
@@ -172,7 +174,8 @@ public class StockExchange {
 	                    String accType = parts[2].trim();
 	                    long initBalance = Long.parseLong(parts[3].trim());
 	                    String tradingStyle = parts[4].trim();
-	                	Trader t;
+
+						Trader t;
 	                    if (traderType.equals("Retail")) {
 	                    	t = new TraderRetail(traderTitle);
 	                    } else {
@@ -183,11 +186,8 @@ public class StockExchange {
 	                    } else {
 	                    	accounts.addAccount(new AccountPro(t,initBalance));
 	                    }
-	                    if (tradingStyle.equals("Conservative")) {
-	                    	traders.add(new TradingAgentConservative(t,this,newsDesk));
-	                    } else {
-	                    	traders.add(new TradingAgentAggressive(t,this,newsDesk));
-	                    }
+						traders.add(factory.createAgent(traderType, tradingStyle,t,this,newsDesk));
+
 	                    
 	                } else {
 	                    System.err.println("Skipping malformed line (two few attributes): " + line);

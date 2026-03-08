@@ -12,7 +12,7 @@ public abstract class TradingAgent {
 	protected Trader t;
 	protected StockExchange exc;
 	protected NewsBoard news;
-	
+	protected ITradingStrategy strategy;
 	/**
 	 * Constructor
 	 * @param t The {@linkplain Trader} object associated with the agent.
@@ -24,7 +24,6 @@ public abstract class TradingAgent {
 		this.exc = e;
 		this.news = n;
 	}
-	
 	/**
 	 * Method to be called as time advances to {@code time}. In response the TradingAgent will poll the NewsBoard for events.
 	 * @param time The time to advance to.
@@ -64,9 +63,8 @@ public abstract class TradingAgent {
 	 * @param pos The position (number of units) of the trader to the ticker that is mentioned in the Event.
 	 * @param price The current price of the relevant ticker. 
 	 */
-	protected abstract void actOnEvent(Event e, int pos, int price);
-	
-	
-	
-
+	protected void actOnEvent(Event e, int pos, int price){
+		strategy.actOnEvent(e,pos,price);
+	}
 }
+	

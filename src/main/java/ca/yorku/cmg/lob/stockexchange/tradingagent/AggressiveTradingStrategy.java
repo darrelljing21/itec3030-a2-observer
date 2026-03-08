@@ -9,33 +9,31 @@ import ca.yorku.cmg.lob.stockexchange.events.GoodNews;
 import ca.yorku.cmg.lob.stockexchange.events.NewsBoard;
 import ca.yorku.cmg.lob.trader.Trader;
 import ca.yorku.cmg.lob.tradestandards.IOrder;
+public class AggressiveTradingStrategy implements ITradingStrategy{
 
-/**
- * A trading agent kind that reacts more eagerly to news.
- */
-public class TradingAgentAggressive extends TradingAgent {
+    private Trader t;
+    private  StockExchange exc;
 
-	public TradingAgentAggressive(Trader t, StockExchange e, NewsBoard n) {
-		super(t, e, n);
-	}
+    public AggressiveTradingStrategy(Trader t, StockExchange exc) {
+        this.t=t;
+        this.exc=exc;
+    }
 
-	@Override
-	protected void actOnEvent(Event e, int pos, int price) {
+    @Override
+    public void actOnEvent(Event e, int pos, int price) {
 
-		IOrder newOrder = null;
-		
-		if (e instanceof GoodNews) {
+        IOrder newOrder = null;
+
+        if (e instanceof GoodNews) {
             newOrder = new Bid(t,e.getSecrity(),(int) Math.round(price*1.05), (int) Math.round(pos*0.5),e.getTime());
         } else if (e instanceof BadNews) {
-        	newOrder = new Ask(t,e.getSecrity(),(int) Math.round(price*0.90), (int) Math.round(pos*0.8),e.getTime());
+            newOrder = new Ask(t,e.getSecrity(),(int) Math.round(price*0.90), (int) Math.round(pos*0.8),e.getTime());
         } else {
             System.out.println("Unknown event type");
         }
-		
-		if (newOrder!=null) {
-			exc.submitOrder(newOrder,e.getTime());
-		}
+
+        if (newOrder!=null) {
+            exc.submitOrder(newOrder,e.getTime());
+        }
     }
-
-
 }
