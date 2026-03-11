@@ -3,6 +3,7 @@ package ca.yorku.cmg.lob.stockexchange.events;
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.PriorityQueue;
@@ -10,6 +11,7 @@ import java.util.Set;
 
 import ca.yorku.cmg.lob.security.Security;
 import ca.yorku.cmg.lob.security.SecurityList;
+import ca.yorku.cmg.lob.stockexchange.tradingagent.INewsObserver;
 
 /**
  * A NewsBoard object generates and shares financial/economic events that affect specific securities 
@@ -20,7 +22,9 @@ public class NewsBoard {
 	PriorityQueue<Event> eventQueue = new PriorityQueue<>((e1, e2) -> Long.compare(e1.getTime(), e2.getTime()));
 
 	SecurityList securities;
-	
+
+	//Observer list
+	private ArrayList<INewsObserver> observers = new ArrayList<>();
 	public NewsBoard(SecurityList x) {
 		this.securities = x;
 	}
@@ -108,17 +112,29 @@ public class NewsBoard {
 				return(clonedQueue.poll());
 			}
 		}
-		return (e);
+		return e;
 	}
 	
-	
+	public void registerObserver(INewsObserver observer){
+		observers.add(observer);
+	}
+
+	public  void removeObserver(INewsObserver observer){
+		observers.remove(observer);
+	}
+
+	private void notifyObservers(Event e){
+		for (INewsObserver observer : observers){
+			observer.update(e);
+		}
+	}
 	/**
 	 * Stub for the observer part. Runs the entire queue of events and sends notifications to registered trading agents.   
 	 */
 	public void runEventsList() {
-
+		while (!eventQueue.isEmpty()){
+			Event e = eventQueue.poll();
+			notifyObservers(e);
+		}
 	}
-	
-	
-	
 }
